@@ -163,6 +163,9 @@ jobs:
               environment:
                 - HOME=/tmp
           EOF
+          # "quilt init" at the end of make init needs a patch list, which upstream
+          # only links later (switch-env), so link it first.
+          ln -s "$ENV/patches" conf/patches
           make init
 
       - name: Add Modem Data packages (pinned)
