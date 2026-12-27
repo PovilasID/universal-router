@@ -153,7 +153,17 @@ jobs:
 
       - name: Init OpenWrt and feeds
         working-directory: os
-        run: make init
+        run: |
+          # The image runs as "buildbot", which cannot write to the runner's checkout.
+          # Run every container as the runner's user instead.
+          cat > docker-compose.override.yml <<EOF
+          services:
+            chirpstack-gateway-os:
+              user: "$(id -u):$(id -g)"
+              environment:
+                - HOME=/tmp
+          EOF
+          make init
 
       - name: Add Modem Data packages (pinned)
         working-directory: os/openwrt/package
@@ -163,8 +173,8 @@ jobs:
             git -C "$1" fetch -q --depth 1 "https://github.com/$2.git" "$3"
             git -C "$1" checkout -q FETCH_HEAD
           }
-          get modemdata obsy/modemdata main
-          get luci-app-modemdata 4IceG/luci-app-modemdata main
+          get modemdata obsy/modemdata 422c5b3d96c241edbf9368cab52d07fa3be5fbf2
+          get luci-app-modemdata 4IceG/luci-app-modemdata 502bc313bbb3fd878368fcb8d5c2db28f66dc3d4
 
       - name: Apply environment and overlay
         working-directory: os
