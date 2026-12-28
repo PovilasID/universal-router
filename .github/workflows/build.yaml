@@ -223,11 +223,19 @@ jobs:
             make -j"$(nproc)" || make -j1 V=s
           '
 
+      - name: Name images by board and type
+        run: |
+          mkdir out
+          for f in os/openwrt/bin/targets/bcm27xx/bcm2709/*.img.gz; do
+            cp "$f" "out/${{ matrix.board }}-${{ matrix.image }}-$(basename "$f")"
+          done
+
       - name: Upload image
         uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.board }}-${{ matrix.image }}
-          path: os/openwrt/bin/targets/bcm27xx/bcm2709/*.img.gz
+          path: out/*.img.gz
+          retention-days: 7
           if-no-files-found: error
 
   mark:
@@ -240,3 +248,31 @@ jobs:
           name: built-${{ needs.check.outputs.sha }}-${{ github.sha }}
           path: built.txt
           retention-days: 90
+
+  release:
+    needs: [check, build]
+    # Publishes whatever built successfully, even if another image failed.
+    if: ${{ !cancelled() && needs.check.outputs.build == 'true' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: "{nebra,rak}-*"
+          path: dist
+          merge-multiple: true
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ needs.check.outputs.sha }}
+        run: |
+          shopt -s nullglob
+          files=(dist/*.img.gz)
+          if [ ${#files[@]} -eq 0 ]; then echo "No images to release"; exit 0; fi
+          (cd dist && sha256sum *.img.gz > SHA256SUMS)
+          gh release create "build-$GITHUB_RUN_NUMBER-$GITHUB_RUN_ATTEMPT" "${files[@]}" dist/SHA256SUMS \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Gateway OS LTE, run $GITHUB_RUN_NUMBER" \
+            --notes "Built from chirpstack-gateway-os $SHA"
