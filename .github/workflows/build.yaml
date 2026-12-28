@@ -167,6 +167,9 @@ jobs:
           # only links later (switch-env), so link it first.
           ln -s "$ENV/patches" conf/patches
           make init
+          # mosquitto.org re-released 2.0.23; accept the checksum newer OpenWrt uses.
+          # Does nothing once upstream updates its package feed.
+          sed -i 's/47d66fc98d9f8714bdc700dfe690dbe80c9fbe93c00a21b04dc61d00e1667b34/dc815cbd9f27db2fa7fcb06390f7ec1d65b5300827f4c1c7402e62ce9cfd5660/' openwrt/feeds/packages/net/mosquitto/Makefile
 
       - name: Add Modem Data packages (pinned)
         working-directory: os/openwrt/package
