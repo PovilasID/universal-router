@@ -92,6 +92,21 @@ jobs:
           CONFIG_PACKAGE_comgt=y
           CONFIG_PACKAGE_modemdata=y
           CONFIG_PACKAGE_luci-app-modemdata=y
+          CONFIG_PACKAGE_kmod-usb3=y
+          CONFIG_PACKAGE_kmod-usb-acm=y
+          CONFIG_PACKAGE_kmod-usb-net-cdc-ncm=y
+          CONFIG_PACKAGE_kmod-usb-net-rndis=y
+          CONFIG_PACKAGE_kmod-usb-net-huawei-cdc-ncm=y
+          CONFIG_PACKAGE_kmod-usb-net-sierrawireless=y
+          CONFIG_PACKAGE_kmod-usb-serial-sierrawireless=y
+          CONFIG_PACKAGE_kmod-usb-serial-qualcomm=y
+          CONFIG_PACKAGE_kmod-usb-net-rtl8152=y
+          CONFIG_PACKAGE_kmod-usb-net-asix-ax88179=y
+          CONFIG_PACKAGE_kmod-usb-serial-cp210x=y
+          CONFIG_PACKAGE_kmod-usb-serial-ch341=y
+          CONFIG_PACKAGE_kmod-usb-serial-pl2303=y
+          CONFIG_PACKAGE_xmm-modem=y
+          CONFIG_PACKAGE_luci-proto-xmm=y
           EOF
           cat > boards/lte.sh <<'EOF'
           #!/bin/sh
@@ -181,6 +196,9 @@ jobs:
           }
           get modemdata obsy/modemdata 422c5b3d96c241edbf9368cab52d07fa3be5fbf2
           get luci-app-modemdata 4IceG/luci-app-modemdata 502bc313bbb3fd878368fcb8d5c2db28f66dc3d4
+          # Fibocom L850/L860 support: copy only these two packages from the feed
+          get /tmp/modemfeed koshev-msk/modemfeed 388bcd437e38e89be279d74820fa65cd2ba798f5
+          cp -r /tmp/modemfeed/packages/net/xmm-modem /tmp/modemfeed/luci/protocols/luci-proto-xmm .
 
       - name: Apply environment and overlay
         working-directory: os
